@@ -1,7 +1,7 @@
 # devsystem-web: the real control panel backend (#382). Built from this repo's
 # root so it can pull in ../pipeline (a path dependency) and ../runs (the actual
 # git-tracked run data every run lives in).
-FROM rust:1-slim AS builder
+FROM rust:1.100.1-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS builder
 WORKDIR /work
 COPY pipeline ./pipeline
 COPY web ./web
@@ -80,7 +80,11 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # base has to track whatever Debian release the `rust:1-slim` builder tag
 # currently resolves to, not a version pinned when this Dockerfile was first
 # written.
-FROM debian:trixie-slim
+# 2026-12-21: both stages pinned by tag@digest, builder and runtime on the same
+# Debian release (trixie). The floating tags had frozen at their first pull on the
+# build host (perl-base 5.40.1-6, CVE-2026-8376/-42496/-13221 CRITICAL). Bump both
+# together, deliberately.
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=builder /tmp/devsystem-web /app/devsystem-web
